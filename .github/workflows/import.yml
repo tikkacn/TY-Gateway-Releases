@@ -1,0 +1,36 @@
+name: Import verified TY release assets
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+concurrency: import-signed-oec
+jobs:
+  import:
+    if: github.repository == 'tikkacn/TY-Gateway-Releases'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve the pinned migration helper outside the release tree
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base=https://raw.githubusercontent.com/tikkacn/TY-Gateway/f7844c2f920b9fe053260bc7b56e322035b2fed7
+          mkdir -p scripts/distribution keys
+          for path in scripts/distribution/{copy_releases.py,snapshot.py,v1-lock.json} keys/ty-release-public.pem; do
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "$base/$path" -o "$path"
+          done
+          sha256sum -c - <<'SUMS'
+          08d331c1254d850eb9c86a1fa3efd7d9acc46034fa7f5bbcad883da5399ba429  scripts/distribution/copy_releases.py
+          9ef2e2fa5bef23142eb2545e0339e4a0600722103b5d75ff189fbd70dd061ec2  scripts/distribution/snapshot.py
+          411ffa5bbe90cb4e9914809b0c30c240a28f9b285a68cb7c55dc314ca7e7f4d7  scripts/distribution/v1-lock.json
+          78756e159ec392b52b146b049db79b0d94848ee10359841f58877aad192f1a3f  keys/ty-release-public.pem
+          SUMS
+      - name: Mirror only known signed binaries and release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I "$RUNNER_TEMP/scripts/distribution/copy_releases.py" --target "$GITHUB_SHA"
