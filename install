@@ -4,7 +4,7 @@ set -euo pipefail
 install_menu() {
     export PATH=/usr/sbin:/usr/bin:/sbin:/bin
     umask 077
-    local sha=a7053affc127a4d081a242f51e22b51fa6ee494ca4178a432c4f08be69ac6e6a
+    local sha=41bc540e7e1f8af8f5caa7aecbad19ee73cf650270a941ddb6427479dd0dccad
     local url status
     directory="$(mktemp -d)"
     trap 'rm -rf -- "$directory"' EXIT
@@ -26,11 +26,7 @@ install_menu() {
             esac
         fi
     done
-    # Temporary compatibility for the existing public entry during staging.
-    local previous=8f3a95cd551482f75fc24d3d7c9960e9fd63c0453ff9d82bc9e6fc9162e49fb1
-    curl --disable --proto '=https' --proto-redir '=https' -fsSL --max-time 60 --max-filesize 1048576 \
-        "https://github.com/tikkacn/TY-Gateway/releases/download/v1.0.1/ty-oec-menu.sh?v=${previous:0:12}" -o "$directory/menu.sh"
-    echo "$previous  $directory/menu.sh" | sha256sum --check --status
-    bash "$directory/menu.sh" </dev/tty
+    echo 'R2 与独立发布仓库均不可用，未运行安装程序。' >&2
+    return 1
 }
 install_menu
