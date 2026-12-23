@@ -4,7 +4,7 @@ set -euo pipefail
 install_menu() {
     export PATH=/usr/sbin:/usr/bin:/sbin:/bin
     umask 077
-    local sha=88f016c116ea01d74284f186bf27f7fb830ca9a1b7e76032dd16e26853933574
+    local sha=4beb1ff0b0575c3408b388ec3ce7bdf0f8d0c4bdc571b48fc025aa7fe357c43a
     local url status
     directory="$(mktemp -d)"
     trap 'rm -rf -- "$directory"' EXIT
